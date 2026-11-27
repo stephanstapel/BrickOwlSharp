@@ -50,7 +50,7 @@ namespace BrickOwlSharp.Client
         {
             switch (s)
             {
-                case "design_d": return IdType.DesignId;
+                case "design_id": return IdType.DesignId;
                 case "ldraw": return IdType.LDraw;
                 case "boid": return IdType.BOID;
                 case "item_no": return IdType.ItemNo;
