@@ -35,31 +35,12 @@ namespace BrickOwlSharp.Client.Json
     {
         public override IdType Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
-            var stringValue = reader.GetString();
-
-            switch (stringValue)
-            {
-                case "design_id": return IdType.DesignId;
-                case "ldraw": return IdType.LDraw;
-                case "boid": return IdType.BOID;
-                case "item_no": return IdType.ItemNo;
-            }
-
-            return IdType.Unknown;
+            return default(IdType).FromString(reader.GetString());
         }
 
         public override void Write(Utf8JsonWriter writer, IdType value, JsonSerializerOptions options)
         {
-            string typeString = "";
-            switch (value)
-            {
-                case IdType.DesignId: typeString = "design_id"; break;
-                case IdType.LDraw: typeString = "ldraw"; break;
-                case IdType.BOID: typeString = "boid"; break;
-                case IdType.ItemNo: typeString = "item_no"; break;
-            }
-
-            writer.WriteStringValue(typeString);
+            writer.WriteStringValue(value.EnumToString());
         }
     }
 }

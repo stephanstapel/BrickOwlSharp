@@ -57,4 +57,30 @@ public class JsonConverterTests
             CultureInfo.CurrentCulture = previousCulture;
         }
     }
+
+    [Theory]
+    [InlineData("design_id", IdType.DesignId)]
+    [InlineData("ldraw", IdType.LDraw)]
+    [InlineData("boid", IdType.BOID)]
+    [InlineData("item_no", IdType.ItemNo)]
+    [InlineData("set_number", IdType.SetNumber)]
+    [InlineData("bl_item_no", IdType.BLItemNo)]
+    [InlineData("ean", IdType.EAN)]
+    [InlineData("upc", IdType.UPC)]
+    [InlineData("other", IdType.Other)]
+    public void IdTypesStringConverter_ReadsAndWritesEveryIdType(string json, IdType expected)
+    {
+        var reference = JsonSerializer.Deserialize<Reference>($"{{\"id\":\"10294-1\",\"type\":\"{json}\"}}");
+
+        Assert.Equal(expected, reference!.Type);
+        Assert.Contains($"\"type\":\"{json}\"", JsonSerializer.Serialize(reference));
+    }
+
+    [Fact]
+    public void IdTypesStringConverter_UnknownType_IsUnknown()
+    {
+        var reference = JsonSerializer.Deserialize<Reference>("{\"id\":\"x\",\"type\":\"something_new\"}");
+
+        Assert.Equal(IdType.Unknown, reference!.Type);
+    }
 }
