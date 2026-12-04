@@ -53,7 +53,7 @@ namespace BrickOwlSharp.Client
         [JsonPropertyName("price")]
         public decimal? Price { get; set; }
 
-        [JsonPropertyName("sales_percent")]
+        [JsonPropertyName("sale_percent")]
         public decimal? SalesPercent { get; set; }
 
         [JsonPropertyName("my_cost")]
