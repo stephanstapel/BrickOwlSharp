@@ -27,6 +27,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace BrickOwlSharp.Client
@@ -92,5 +93,11 @@ namespace BrickOwlSharp.Client
 
         [JsonPropertyName("external_lot_ids"), JsonConverter(typeof(ExternalLotIdConverter))]
         public List<Reference> ExternalLotIds { get; set; } = new List<Reference>();
+
+        /// <summary>
+        /// Fields of the API response that are not mapped to a property, keyed by their JSON name.
+        /// </summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement> AdditionalData { get; set; } = new Dictionary<string, JsonElement>();
     }
 }
