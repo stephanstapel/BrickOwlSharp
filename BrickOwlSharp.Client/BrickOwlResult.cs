@@ -34,5 +34,11 @@ namespace BrickOwlSharp.Client
 
         [JsonPropertyName("status")]
         public string Status { get; set; }
+
+        /// <summary>
+        /// BrickOwl's reason when it refuses a request in a successful (2xx) response, otherwise <c>null</c>.
+        /// </summary>
+        [JsonPropertyName("error")]
+        public string Error { get; set; }
     }
 }
