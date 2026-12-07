@@ -578,7 +578,9 @@ namespace BrickOwlSharp.Client
 
         private string ResolveApiKey(string perCallKey)
         {
-            var key = perCallKey ?? _defaultApiKey ?? BrickOwlClientConfiguration.Instance.ApiKey;
+            // Trimmed because a key read from a file or a secret store often ends with a newline, which HttpClient
+            // refuses in a header value (in the old query parameter it was harmlessly encoded).
+            var key = (perCallKey ?? _defaultApiKey ?? BrickOwlClientConfiguration.Instance.ApiKey)?.Trim();
             if (string.IsNullOrEmpty(key))
                 throw new InvalidOperationException(
                     "No API key configured. Set BrickOwlClientConfiguration.Instance.ApiKey, " +

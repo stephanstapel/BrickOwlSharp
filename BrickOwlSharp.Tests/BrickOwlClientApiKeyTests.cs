@@ -207,6 +207,26 @@ public class BrickOwlClientApiKeyTests
     }
 
     [Fact]
+    public async Task GetOrdersAsync_KeyWithSurroundingWhitespace_SendsTrimmedKey()
+    {
+        BrickOwlClientConfiguration.Instance.ApiKey = "  file-key\r\n";
+        var (client, handler) = BuildClient("[]");
+
+        await client.GetOrdersAsync();
+
+        Assert.Equal("Bearer file-key", handler.CapturedAuthorization);
+    }
+
+    [Fact]
+    public async Task GetOrdersAsync_WhitespaceOnlyKey_ThrowsInvalidOperationException()
+    {
+        BrickOwlClientConfiguration.Instance.ApiKey = " \n";
+        var (client, _) = BuildClient("[]");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => client.GetOrdersAsync());
+    }
+
+    [Fact]
     public async Task GetOrdersAsync_WithNoKeyAnywhere_ThrowsInvalidOperationException()
     {
         BrickOwlClientConfiguration.Instance.ApiKey = null;
