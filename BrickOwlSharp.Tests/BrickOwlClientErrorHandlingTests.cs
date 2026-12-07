@@ -59,7 +59,7 @@ public class BrickOwlClientErrorHandlingTests
         var ex = await Assert.ThrowsAsync<HttpRequestException>(() => client.UpdateInventoryAsync(new UpdateInventory { LotId = 1 }, apiKey: ApiKey));
 
         Assert.DoesNotContain(ApiKey, ex.Message);
-        Assert.Contains("\"key\":\"***\"", ex.Message);
+        Assert.DoesNotContain("\"key\"", ex.Message);
         Assert.Contains("{\"error\":\"bad\"}", ex.Message);
     }
 

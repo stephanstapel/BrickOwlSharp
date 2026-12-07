@@ -39,6 +39,7 @@ public class BrickOwlClientApiKeyTests
         public string? CapturedUrl { get; private set; }
         public string? CapturedBody { get; private set; }
         public string? CapturedUserAgent { get; private set; }
+        public string? CapturedAuthorization { get; private set; }
         private readonly string _responseJson;
 
         public CapturingHandler(string responseJson)
@@ -50,6 +51,7 @@ public class BrickOwlClientApiKeyTests
         {
             CapturedUrl = request.RequestUri?.ToString();
             CapturedUserAgent = request.Headers.UserAgent.ToString();
+            CapturedAuthorization = request.Headers.Authorization?.ToString();
             if (request.Content != null)
                 CapturedBody = await request.Content.ReadAsStringAsync();
             return new HttpResponseMessage(HttpStatusCode.OK)
@@ -62,6 +64,7 @@ public class BrickOwlClientApiKeyTests
     private sealed class TrackingHandler : HttpMessageHandler
     {
         public List<string> CapturedUrls { get; } = new();
+        public List<string?> CapturedAuthorizations { get; } = new();
         private readonly Func<string, string> _responseSelector;
 
         public TrackingHandler(Func<string, string> responseSelector)
@@ -73,6 +76,7 @@ public class BrickOwlClientApiKeyTests
         {
             var url = request.RequestUri?.ToString() ?? string.Empty;
             CapturedUrls.Add(url);
+            CapturedAuthorizations.Add(request.Headers.Authorization?.ToString());
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(_responseSelector(url))
@@ -95,7 +99,7 @@ public class BrickOwlClientApiKeyTests
 
         await client.GetOrdersAsync();
 
-        Assert.Contains("key=instance-key", handler.CapturedUrl);
+        Assert.Equal("Bearer instance-key", handler.CapturedAuthorization);
     }
 
     [Fact]
@@ -106,8 +110,7 @@ public class BrickOwlClientApiKeyTests
 
         await client.GetOrdersAsync(apiKey: "explicit-key");
 
-        Assert.Contains("key=explicit-key", handler.CapturedUrl);
-        Assert.DoesNotContain("key=instance-key", handler.CapturedUrl);
+        Assert.Equal("Bearer explicit-key", handler.CapturedAuthorization);
     }
 
     [Fact]
@@ -120,47 +123,87 @@ public class BrickOwlClientApiKeyTests
 
         await client.GetOrderAsync(42, apiKey: "shop-key");
 
-        Assert.Equal(2, trackingHandler.CapturedUrls.Count);
-        foreach (var url in trackingHandler.CapturedUrls)
-        {
-            Assert.Contains("key=shop-key", url);
-            Assert.DoesNotContain("key=instance-key", url);
-        }
+        Assert.Equal(new[] { "Bearer shop-key", "Bearer shop-key" }, trackingHandler.CapturedAuthorizations);
     }
 
     [Fact]
-    public async Task UpdateOrderStatusAsync_WithoutApiKey_UsesInstanceApiKeyInFormData()
+    public async Task UpdateOrderStatusAsync_WithoutApiKey_UsesInstanceApiKeyInHeader()
     {
         BrickOwlClientConfiguration.Instance.ApiKey = "instance-key";
         var (client, handler) = BuildClient("{\"status\":\"success\"}");
 
         await client.UpdateOrderStatusAsync(1, OrderStatus.Processing);
 
-        Assert.Contains("key=instance-key", handler.CapturedBody);
+        Assert.Equal("Bearer instance-key", handler.CapturedAuthorization);
     }
 
     [Fact]
-    public async Task UpdateOrderStatusAsync_WithExplicitApiKey_UsesExplicitKeyInFormData()
+    public async Task UpdateOrderStatusAsync_WithExplicitApiKey_UsesExplicitKeyInHeader()
     {
         BrickOwlClientConfiguration.Instance.ApiKey = "instance-key";
         var (client, handler) = BuildClient("{\"status\":\"success\"}");
 
         await client.UpdateOrderStatusAsync(1, OrderStatus.Processing, apiKey: "shop2-key");
 
-        Assert.Contains("key=shop2-key", handler.CapturedBody);
-        Assert.DoesNotContain("key=instance-key", handler.CapturedBody);
+        Assert.Equal("Bearer shop2-key", handler.CapturedAuthorization);
     }
 
     [Fact]
-    public async Task UpdateOrderNoteAsync_WithExplicitApiKey_UsesExplicitKeyInFormData()
+    public async Task UpdateOrderNoteAsync_WithExplicitApiKey_UsesExplicitKeyInHeader()
     {
         BrickOwlClientConfiguration.Instance.ApiKey = "instance-key";
         var (client, handler) = BuildClient("{\"status\":\"success\"}");
 
         await client.UpdateOrderNoteAsync(1, "test note", apiKey: "shop3-key");
 
-        Assert.Contains("key=shop3-key", handler.CapturedBody);
-        Assert.DoesNotContain("key=instance-key", handler.CapturedBody);
+        Assert.Equal("Bearer shop3-key", handler.CapturedAuthorization);
+    }
+
+    [Fact]
+    public async Task GetOrdersAsync_DoesNotSendApiKeyInUrl()
+    {
+        BrickOwlClientConfiguration.Instance.ApiKey = "secret-key";
+        var (client, handler) = BuildClient("[]");
+
+        await client.GetOrdersAsync();
+
+        Assert.DoesNotContain("key=", handler.CapturedUrl);
+        Assert.DoesNotContain("secret-key", handler.CapturedUrl);
+    }
+
+    [Fact]
+    public async Task UpdateOrderStatusAsync_DoesNotSendApiKeyInUrlOrFormData()
+    {
+        BrickOwlClientConfiguration.Instance.ApiKey = "secret-key";
+        var (client, handler) = BuildClient("{\"status\":\"success\"}");
+
+        await client.UpdateOrderStatusAsync(1, OrderStatus.Processing);
+
+        Assert.DoesNotContain("secret-key", handler.CapturedUrl);
+        Assert.DoesNotContain("key=", handler.CapturedBody);
+        Assert.DoesNotContain("secret-key", handler.CapturedBody);
+    }
+
+    [Fact]
+    public async Task UpdateInventoryAsync_DoesNotSendApiKeyInFormData()
+    {
+        BrickOwlClientConfiguration.Instance.ApiKey = "secret-key";
+        var (client, handler) = BuildClient("{\"status\":\"success\"}");
+
+        await client.UpdateInventoryAsync(new UpdateInventory { LotId = 1, ForSale = true }, apiKey: "lot-key");
+
+        Assert.Equal("Bearer lot-key", handler.CapturedAuthorization);
+        Assert.DoesNotContain("key=", handler.CapturedBody);
+        Assert.DoesNotContain("lot-key", handler.CapturedBody);
+    }
+
+    [Fact]
+    public async Task UpdateOrderStatusAsync_WithNoKeyAnywhere_ThrowsInvalidOperationException()
+    {
+        BrickOwlClientConfiguration.Instance.ApiKey = null;
+        var (client, _) = BuildClient("{\"status\":\"success\"}");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => client.UpdateOrderStatusAsync(1, OrderStatus.Processing));
     }
 
     [Fact]
@@ -181,7 +224,7 @@ public class BrickOwlClientApiKeyTests
 
         await client.GetOrdersAsync();
 
-        Assert.Contains("key=factory-key", handler.CapturedUrl);
+        Assert.Equal("Bearer factory-key", handler.CapturedAuthorization);
     }
 
     [Fact]
@@ -193,8 +236,7 @@ public class BrickOwlClientApiKeyTests
 
         await client.GetOrdersAsync(apiKey: "override-key");
 
-        Assert.Contains("key=override-key", handler.CapturedUrl);
-        Assert.DoesNotContain("key=factory-key", handler.CapturedUrl);
+        Assert.Equal("Bearer override-key", handler.CapturedAuthorization);
     }
 
     [Fact]
