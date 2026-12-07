@@ -523,6 +523,27 @@ namespace BrickOwlSharp.Client
         }  // !SetOrderNotifyAsync()
 
 
+        public async Task<bool> RegisterWebhookAsync(string webhookPath, string apiKey = default, CancellationToken cancellationToken = default)
+        {
+            // BrickOwl cannot resolve a relative path against any host, and every rejected registration still
+            // counts against the daily request limit, so anything but an absolute http(s) URL is refused here.
+            if (!Uri.TryCreate(webhookPath, UriKind.Absolute, out Uri webhookUri)
+                || (webhookUri.Scheme != Uri.UriSchemeHttp && webhookUri.Scheme != Uri.UriSchemeHttps))
+            {
+                throw new ArgumentException("The webhook path must be an absolute http or https URL, e.g. https://example.com/brickowl/webhook.", nameof(webhookPath));
+            }
+
+            Dictionary<string, string> formData = new Dictionary<string, string>()
+            {
+                { "webhook_path", webhookPath }
+            };
+
+            var url = new Uri(_baseUri, "webhook/register").ToString();
+
+            return await _ExecutePostReturningSuccess(url, formData, apiKey, ResourceType.Order, cancellationToken);
+        } // !RegisterWebhookAsync()
+
+
         public async Task<UserDetailsResponse> GetUserDetailsAsync(string apiKey = default, CancellationToken cancellationToken = default)
         {
             var url = new Uri(_baseUri, "user/details").ToString();

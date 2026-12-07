@@ -265,6 +265,15 @@ You can add tracking to your order using:
 bool result = await client.UpdateOrderTrackingAsync(12345, "https://mytrackinurl.carrier.com");
 ```
 
+## Webhooks
+To have BrickOwl call your endpoint when there is a notification for your store (e.g. a new order), register its URL:
+
+```C#
+bool result = await client.RegisterWebhookAsync("https://example.com/brickowl/webhook");
+```
+
+The URL must be a full absolute `http`/`https` URL including the host; anything else throws `ArgumentException` before a request is sent, as BrickOwl limits registrations to 100 requests a day. A registration expires after 7 days, so renew it regularly, e.g. once a day.
+
 ## Catalog
 BrickOwl provides a wide range of endpoints for retrieving various information about its catalog.
 To access these functions, BrickOwl administrators have to grant access, see https://www.brickowl.com/api_docs for more details.

@@ -300,6 +300,23 @@ namespace BrickOwlSharp.Client
         public Task<bool> SetOrderNotifyAsync(string ipAddress, string apiKey = default, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Register a webhook URL that BrickOwl calls when there is a notification for the store, e.g. a new order.
+        /// </summary>
+        /// <remarks>
+        /// A registration expires after 7 days, so renew it regularly (e.g. once a day); registering the same URL
+        /// again extends it. BrickOwl allows only a limited number of registration requests per day (100 at the
+        /// time of writing), which is why an invalid <paramref name="webhookPath"/> is rejected before any request is sent.
+        /// </remarks>
+        /// <param name="webhookPath">
+        /// Full absolute http or https URL of the webhook endpoint, including the host (e.g. https://example.com/brickowl/webhook).
+        /// </param>
+        /// <param name="apiKey">Optional per-call API key; overrides the client's default key.</param>
+        /// <param name="cancellationToken">Token to cancel the request.</param>
+        /// <returns>True if the registration succeeded.</returns>
+        /// <exception cref="ArgumentException"><paramref name="webhookPath"/> is not an absolute http or https URL.</exception>
+        public Task<bool> RegisterWebhookAsync(string webhookPath, string apiKey = default, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Retrieve details for the user associated with the API key.
         /// </summary>
         /// <param name="cancellationToken">Token to cancel the request.</param>
