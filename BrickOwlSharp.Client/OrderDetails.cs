@@ -26,6 +26,7 @@ using BrickOwlSharp.Client.Json;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace BrickOwlSharp.Client
@@ -249,5 +250,11 @@ namespace BrickOwlSharp.Client
 
         [JsonPropertyName("billing_tax")]
         public string BillingTax { get; set; }
+
+        /// <summary>
+        /// Fields of the API response that are not mapped to a property, keyed by their JSON name.
+        /// </summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement> AdditionalData { get; set; } = new Dictionary<string, JsonElement>();
     }
 }

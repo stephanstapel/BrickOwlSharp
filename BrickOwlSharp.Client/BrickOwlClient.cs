@@ -459,8 +459,8 @@ namespace BrickOwlSharp.Client
             var url = new Uri(_baseUri, $"inventory/delete").ToString();
             BrickOwlResult result = await ExecutePost<BrickOwlResult>(url, formData, apiKey, cancellationToken);
             await _measureRequest(ResourceType.Inventory, cancellationToken);
-            return (result?.Status == "success");
-        } // !GetInventoryAsync()
+            return string.Equals(result?.Status, "success", StringComparison.OrdinalIgnoreCase);
+        } // !DeleteInventoryAsync()
 
 
         public Task<List<Color>> GetColorListAsyn(string apiKey = default, CancellationToken cancellationToken = default)
@@ -522,6 +522,27 @@ namespace BrickOwlSharp.Client
 
             return await _ExecutePostReturningSuccess(url, formData, apiKey, ResourceType.Order, cancellationToken);
         }  // !SetOrderNotifyAsync()
+
+
+        public async Task<bool> RegisterWebhookAsync(string webhookPath, string apiKey = default, CancellationToken cancellationToken = default)
+        {
+            // BrickOwl cannot resolve a relative path against any host, and every rejected registration still
+            // counts against the daily request limit, so anything but an absolute http(s) URL is refused here.
+            if (!Uri.TryCreate(webhookPath, UriKind.Absolute, out Uri webhookUri)
+                || (webhookUri.Scheme != Uri.UriSchemeHttp && webhookUri.Scheme != Uri.UriSchemeHttps))
+            {
+                throw new ArgumentException("The webhook path must be an absolute http or https URL, e.g. https://example.com/brickowl/webhook.", nameof(webhookPath));
+            }
+
+            Dictionary<string, string> formData = new Dictionary<string, string>()
+            {
+                { "webhook_path", webhookPath }
+            };
+
+            var url = new Uri(_baseUri, "webhook/register").ToString();
+
+            return await _ExecutePostReturningSuccess(url, formData, apiKey, ResourceType.Order, cancellationToken);
+        } // !RegisterWebhookAsync()
 
 
         public async Task<UserDetailsResponse> GetUserDetailsAsync(string apiKey = default, CancellationToken cancellationToken = default)

@@ -245,6 +245,12 @@ OrderDetails orderDetails = await client.GetOrderAsync(12345);
 
 All  fields from the actual API are mapped. In case you have a better idea how to aggregate them or how to add sub classes for better structuring, drop me a note (or a PR).
 
+Fields the API returns that are not (yet) mapped to a property are kept in `AdditionalData` on `Order`, `OrderDetails` and `OrderItem`, keyed by their JSON name:
+
+```C#
+if (orderDetails.AdditionalData.TryGetValue("some_new_field", out JsonElement value)) { /* ... */ }
+```
+
 Order status can also be changed, 
 
 ```C#
@@ -275,6 +281,15 @@ catch (BrickOwlApiException ex)
     Console.WriteLine($"Feedback refused ({(int)ex.ResponseStatusCode}): {ex.ApiError}");
 }
 ```
+
+## Webhooks
+To have BrickOwl call your endpoint when there is a notification for your store (e.g. a new order), register its URL:
+
+```C#
+bool result = await client.RegisterWebhookAsync("https://example.com/brickowl/webhook");
+```
+
+The URL must be a full absolute `http`/`https` URL including the host; anything else throws `ArgumentException` before a request is sent, as BrickOwl limits registrations to 100 requests a day. A registration expires after 7 days, so renew it regularly, e.g. once a day.
 
 ## Catalog
 BrickOwl provides a wide range of endpoints for retrieving various information about its catalog.

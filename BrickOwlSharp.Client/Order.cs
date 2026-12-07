@@ -27,6 +27,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
@@ -52,5 +53,11 @@ namespace BrickOwlSharp.Client
 
         [JsonPropertyName("status_id"), JsonConverter(typeof(OrderStatusStringConverter))]
         public OrderStatus Status { get; set; }
+
+        /// <summary>
+        /// Fields of the API response that are not mapped to a property, keyed by their JSON name.
+        /// </summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement> AdditionalData { get; set; } = new Dictionary<string, JsonElement>();
     }
 }
