@@ -27,6 +27,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -165,13 +166,12 @@ namespace BrickOwlSharp.Client
             Dictionary<string, string> formData = new Dictionary<string, string>()
             {
                 { "order_id", orderId.ToString() },
-                { "status_id", ((int)status).ToString() },
-                { "key", ResolveApiKey(apiKey) }
+                { "status_id", ((int)status).ToString() }
             };
 
             var url = new Uri(_baseUri, $"order/set_status").ToString();
 
-            return await _ExecutePostReturningSuccess(url, formData, ResourceType.Order, cancellationToken);
+            return await _ExecutePostReturningSuccess(url, formData, apiKey, ResourceType.Order, cancellationToken);
         } // !UpdateOrderStatusAsync()
 
 
@@ -180,13 +180,12 @@ namespace BrickOwlSharp.Client
             Dictionary<string, string> formData = new Dictionary<string, string>
             {
                 { "order_id", orderId.ToString() },
-                { "tracking_id", trackingIdOrUrl },
-                { "key", ResolveApiKey(apiKey) }
+                { "tracking_id", trackingIdOrUrl }
             };
 
             var url = new Uri(_baseUri, "order/tracking").ToString();
 
-            return await _ExecutePostReturningSuccess(url, formData, ResourceType.Order, cancellationToken);
+            return await _ExecutePostReturningSuccess(url, formData, apiKey, ResourceType.Order, cancellationToken);
         } // !UpdateOrderTrackingAsync()
 
 
@@ -231,12 +230,11 @@ namespace BrickOwlSharp.Client
             string requestsJson = JsonSerializer.Serialize(payload);
             Dictionary<string, string> formData = new Dictionary<string, string>()
             {
-                { "requests", requestsJson },
-                { "key", ResolveApiKey(apiKey) }
+                { "requests", requestsJson }
             };
 
             var url = new Uri(_baseUri, "bulk/batch").ToString();
-            BulkBatchResponse result = await ExecutePost<BulkBatchResponse>(url, formData, cancellationToken: cancellationToken);
+            BulkBatchResponse result = await ExecutePost<BulkBatchResponse>(url, formData, apiKey, cancellationToken);
             await _measureRequest(ResourceType.Unknown, cancellationToken);
             return result;
         } // !BulkBatchAsync()
@@ -335,12 +333,11 @@ namespace BrickOwlSharp.Client
             {
                 { "items", itemsJson },
                 { "condition", condition },
-                { "country", country },
-                { "key", ResolveApiKey(apiKey) }
+                { "country", country }
             };
 
             var url = new Uri(_baseUri, "catalog/cart_basic").ToString();
-            CatalogCartBasicResponse result = await ExecutePost<CatalogCartBasicResponse>(url, formData, cancellationToken: cancellationToken);
+            CatalogCartBasicResponse result = await ExecutePost<CatalogCartBasicResponse>(url, formData, apiKey, cancellationToken);
             await _measureRequest(ResourceType.Catalog, cancellationToken);
             return result;
         } // !CreateCatalogCartBasicAsync()
@@ -400,7 +397,7 @@ namespace BrickOwlSharp.Client
             string apiKey = default,
             CancellationToken cancellationToken = default)
         {
-            Dictionary<string, string> formData = _ObjectToFormData(newInventory, apiKey: apiKey);
+            Dictionary<string, string> formData = _ObjectToFormData(newInventory);
 
             if (!newInventory.ColorId.HasValue)
             {
@@ -408,7 +405,7 @@ namespace BrickOwlSharp.Client
             }
 
             var url = new Uri(_baseUri, $"inventory/create").ToString();
-            NewInventoryResult result = await ExecutePost<NewInventoryResult>(url, formData, cancellationToken: cancellationToken);
+            NewInventoryResult result = await ExecutePost<NewInventoryResult>(url, formData, apiKey, cancellationToken);
             await _measureRequest(ResourceType.Inventory, cancellationToken);
             return result;
         } // !CreateInventoryAsync()    
@@ -419,10 +416,10 @@ namespace BrickOwlSharp.Client
             string apiKey = default,
             CancellationToken cancellationToken = default)
         {
-            Dictionary<string, string> formData = _ObjectToFormData(updatedInventory, apiKey: apiKey);
+            Dictionary<string, string> formData = _ObjectToFormData(updatedInventory);
 
             var url = new Uri(_baseUri, $"inventory/update").ToString();
-            BrickOwlResult result = await ExecutePost<BrickOwlResult>(url, formData, cancellationToken: cancellationToken);
+            BrickOwlResult result = await ExecutePost<BrickOwlResult>(url, formData, apiKey, cancellationToken);
             await _measureRequest(ResourceType.Inventory, cancellationToken);
             return result.Status?.Equals("success", StringComparison.OrdinalIgnoreCase) == true;
         } // !UpdateInventoryAsync()
@@ -456,10 +453,10 @@ namespace BrickOwlSharp.Client
            string apiKey = default,
            CancellationToken cancellationToken = default)
         {
-            Dictionary<string, string> formData = _ObjectToFormData(deleteInventory, apiKey: apiKey);
+            Dictionary<string, string> formData = _ObjectToFormData(deleteInventory);
 
             var url = new Uri(_baseUri, $"inventory/delete").ToString();
-            BrickOwlResult result = await ExecutePost<BrickOwlResult>(url, formData, cancellationToken: cancellationToken);
+            BrickOwlResult result = await ExecutePost<BrickOwlResult>(url, formData, apiKey, cancellationToken);
             await _measureRequest(ResourceType.Inventory, cancellationToken);
             return (result?.Status == "success");
         } // !GetInventoryAsync()
@@ -496,13 +493,12 @@ namespace BrickOwlSharp.Client
             Dictionary<string, string> formData = new Dictionary<string, string>()
             {
                 { "order_id", orderId.ToString() },
-                { "note", note },
-                { "key", ResolveApiKey(apiKey) }
+                { "note", note }
             };
 
             var url = new Uri(_baseUri, "order/note").ToString();
 
-            return await _ExecutePostReturningSuccess(url, formData, ResourceType.Order, cancellationToken);
+            return await _ExecutePostReturningSuccess(url, formData, apiKey, ResourceType.Order, cancellationToken);
         } // !UpdateOrderNoteAsync()
 
 
@@ -518,13 +514,12 @@ namespace BrickOwlSharp.Client
         {
             Dictionary<string, string> formData = new Dictionary<string, string>()
             {
-                { "ip", ipAddress },
-                { "key", ResolveApiKey(apiKey) }
+                { "ip", ipAddress }
             };
 
             var url = new Uri(_baseUri, "order/notify").ToString();
 
-            return await _ExecutePostReturningSuccess(url, formData, ResourceType.Order, cancellationToken);
+            return await _ExecutePostReturningSuccess(url, formData, apiKey, ResourceType.Order, cancellationToken);
         }  // !SetOrderNotifyAsync()
 
 
@@ -572,31 +567,26 @@ namespace BrickOwlSharp.Client
             {
                 { "order_id", orderId.ToString() },
                 { "rating", ((int)rating).ToString() },
-                { "comment", comment },
-                { "key", ResolveApiKey(apiKey) }
+                { "comment", comment }
             };
 
             var url = new Uri(_baseUri, $"order/feedback").ToString();
 
-            return await _ExecutePostReturningSuccess(url, formData, ResourceType.Order, cancellationToken);
+            return await _ExecutePostReturningSuccess(url, formData, apiKey, ResourceType.Order, cancellationToken);
         } // !LeaveFeedbackAsync()
 
 
         private string ResolveApiKey(string perCallKey)
         {
-            var key = perCallKey ?? _defaultApiKey ?? BrickOwlClientConfiguration.Instance.ApiKey;
+            // Trimmed because a key read from a file or a secret store often ends with a newline, which HttpClient
+            // refuses in a header value (in the old query parameter it was harmlessly encoded).
+            var key = (perCallKey ?? _defaultApiKey ?? BrickOwlClientConfiguration.Instance.ApiKey)?.Trim();
             if (string.IsNullOrEmpty(key))
                 throw new InvalidOperationException(
                     "No API key configured. Set BrickOwlClientConfiguration.Instance.ApiKey, " +
                     "pass apiKey to BrickOwlClientFactory.Build(), or pass apiKey directly to the method.");
             return key;
         } // !ResolveApiKey()
-
-
-        private string AppendApiKey(string url, string apiKey = null)
-        {
-            return AppendOptionalParam(url, "key", ResolveApiKey(apiKey));
-        } // !AppendApiKey()
 
 
         private static string AppendOptionalParam(string url, string key, object value)
@@ -614,33 +604,31 @@ namespace BrickOwlSharp.Client
         } // !AppendOptionalParam()
 
 
-        private static void AddUserAgent(HttpRequestMessage message)
+        private void AddHeaders(HttpRequestMessage message, string apiKey)
         {
             message.Headers.TryAddWithoutValidation("User-Agent", BrickOwlClientConfiguration.Instance.UserAgent);
-        } // !AddUserAgent()
+            // The key travels in a header rather than as the "key" query/form parameter, so it never ends up in
+            // request URLs logged by HttpClient, proxies or servers, nor in the messages of exceptions thrown here.
+            message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ResolveApiKey(apiKey));
+        } // !AddHeaders()
 
 
         private async Task<TResponse> ExecuteGet<TResponse>(string url, string apiKey = null, CancellationToken cancellationToken = default)
         {
-            var urlWithKey = AppendApiKey(url, apiKey);
+            using var message = new HttpRequestMessage(HttpMethod.Get, url);
+            AddHeaders(message, apiKey);
 
-            using var message = new HttpRequestMessage(HttpMethod.Get, urlWithKey);
-
-            message.Content = null;
-            AddUserAgent(message);
-
-            // url (without key) is used in all messages so the api key never ends up in exceptions
             return await _SendAndDeserialize<TResponse>(message, $"url {url}", cancellationToken);
         } // !ExecuteGet()
 
 
-        private async Task<TResponse> ExecutePost<TResponse>(string url, Dictionary<string, string> formData, CancellationToken cancellationToken = default)
+        private async Task<TResponse> ExecutePost<TResponse>(string url, Dictionary<string, string> formData, string apiKey = null, CancellationToken cancellationToken = default)
         {
             using var message = new HttpRequestMessage(HttpMethod.Post, url);
             message.Content = new FormUrlEncodedContent(formData);
-            AddUserAgent(message);
+            AddHeaders(message, apiKey);
 
-            return await _SendAndDeserialize<TResponse>(message, $"url {url} with form data {_FormDataToLogString(formData)}", cancellationToken);
+            return await _SendAndDeserialize<TResponse>(message, $"url {url} with form data {JsonSerializer.Serialize(formData)}", cancellationToken);
         } // !ExecutePost()
 
 
@@ -689,12 +677,12 @@ namespace BrickOwlSharp.Client
         } // !TruncateResponseText()
 
 
-        private async Task<bool> _ExecutePostReturningSuccess(string url, Dictionary<string, string> formData, ResourceType resourceType, CancellationToken cancellationToken)
+        private async Task<bool> _ExecutePostReturningSuccess(string url, Dictionary<string, string> formData, string apiKey, ResourceType resourceType, CancellationToken cancellationToken)
         {
             BrickOwlResult result;
             try
             {
-                result = await ExecutePost<BrickOwlResult>(url, formData, cancellationToken);
+                result = await ExecutePost<BrickOwlResult>(url, formData, apiKey, cancellationToken);
             }
             catch (HttpRequestException)
             {
@@ -707,14 +695,7 @@ namespace BrickOwlSharp.Client
         } // !_ExecutePostReturningSuccess()
 
 
-        private static string _FormDataToLogString(Dictionary<string, string> formData)
-        {
-            var masked = formData.ToDictionary(kv => kv.Key, kv => kv.Key == "key" ? "***" : kv.Value);
-            return JsonSerializer.Serialize(masked);
-        } // !_FormDataToLogString()
-
-
-        private Dictionary<string, string> _ObjectToFormData(object o, bool addKey = true, string apiKey = null)
+        private static Dictionary<string, string> _ObjectToFormData(object o)
         {
             Dictionary<string, string> result = new Dictionary<string, string>();
 
@@ -759,11 +740,6 @@ namespace BrickOwlSharp.Client
                 {
                     result.Add(name, value);
                 }
-            }
-
-            if (addKey)
-            {
-                result.Add("key", ResolveApiKey(apiKey));
             }
 
             return result;
