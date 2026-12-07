@@ -17,10 +17,11 @@
     <Description>BrickOwlSharp is a C# library for interacting with the BrickOwl API. It provides a simple and intuitive interface for developers to access the full functionality of the BrickOwl platform, including searching for LEGO parts, sets, and minifigures, managing orders and inventory, and much more.
 
 With BrickOwlSharp, developers can easily integrate BrickOwl into their applications and services, and build powerful tools and workflows that leverage the capabilities of the BrickOwl platform.</Description>
-    <AssemblyVersion>3.5.1.0</AssemblyVersion>
-    <FileVersion>3.5.1.0</FileVersion>
-    <Version>3.5.1</Version>
-    <PackageReleaseNotes>3.5.1: Fix: UpdateInventory.SalesPercent is sent as sale_percent, so a lot&#x27;s sale can be set and cleared via UpdateInventoryAsync (#28)
+    <AssemblyVersion>3.6.0.0</AssemblyVersion>
+    <FileVersion>3.6.0.0</FileVersion>
+    <Version>3.6.0</Version>
+    <PackageReleaseNotes>3.6.0: API key is sent in an Authorization: Bearer header instead of the key parameter (#29); new RegisterWebhookAsync for webhook/register (#31); new SubmitFeedbackAsync and BrickOwlApiException with status code and BrickOwl&#x27;s error text (#32); unmapped order fields are kept in AdditionalData on Order, OrderDetails and OrderItem (#33); fix: DeleteInventoryAsync reports success case-insensitively (#30). IBrickOwlClient has two new methods: custom implementations must add RegisterWebhookAsync and SubmitFeedbackAsync
+3.5.1: Fix: UpdateInventory.SalesPercent is sent as sale_percent, so a lot&#x27;s sale can be set and cleared via UpdateInventoryAsync (#28)
 3.5.0: Read and write every IdType (set_number, bl_item_no, ean, upc, other) in IdTypesStringConverter; fix design_id mapping in IdTypeExtensions.FromString (#27)
 3.4.0: Parse tier prices and other numbers with the invariant culture (#26); preserve HttpRequestException.StatusCode and keep response bodies out of exception messages (#24); GitHub Actions on Node 24 (#22)
 3.3.0: * API key is masked in exception messages
