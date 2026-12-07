@@ -26,6 +26,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
@@ -597,6 +598,27 @@ namespace BrickOwlSharp.Client
         } // !LeaveFeedbackAsync()
 
 
+        public async Task<BrickOwlResult> SubmitFeedbackAsync(int orderId, FeedbackRating rating, string comment = null, string apiKey = default, CancellationToken cancellationToken = default)
+        {
+            Dictionary<string, string> formData = new Dictionary<string, string>()
+            {
+                { "order_id", orderId.ToString() },
+                { "rating", ((int)rating).ToString() }
+            };
+
+            if (!String.IsNullOrWhiteSpace(comment))
+            {
+                formData.Add("comment", comment);
+            }
+
+            var url = new Uri(_baseUri, "order/feedback").ToString();
+
+            BrickOwlResult result = await ExecutePost<BrickOwlResult>(url, formData, apiKey, cancellationToken);
+            await _measureRequest(ResourceType.Order, cancellationToken);
+            return result;
+        } // !SubmitFeedbackAsync()
+
+
         private string ResolveApiKey(string perCallKey)
         {
             // Trimmed because a key read from a file or a secret store often ends with a newline, which HttpClient
@@ -667,7 +689,11 @@ namespace BrickOwlSharp.Client
                 if (!response.IsSuccessStatusCode)
                 {
                     string responseText = String.IsNullOrEmpty(contentAsString) ? "No response." : $"Response: {TruncateResponseText(contentAsString)}";
-                    throw new HttpRequestException($"Received status code {response.StatusCode} for {requestDescription}. {responseText}");
+                    // The message text is unchanged from the plain HttpRequestException thrown before, as callers parse it.
+                    throw new BrickOwlApiException(
+                        $"Received status code {response.StatusCode} for {requestDescription}. {responseText}",
+                        response.StatusCode,
+                        BrickOwlApiException.ParseApiError(contentAsString));
                 }
 
                 TResponse responseData;

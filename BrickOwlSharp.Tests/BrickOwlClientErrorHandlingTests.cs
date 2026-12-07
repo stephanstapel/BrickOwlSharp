@@ -56,7 +56,7 @@ public class BrickOwlClientErrorHandlingTests
     {
         using var client = BuildClient(HttpStatusCode.BadRequest, "{\"error\":\"bad\"}");
 
-        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => client.UpdateInventoryAsync(new UpdateInventory { LotId = 1 }, apiKey: ApiKey));
+        var ex = await Assert.ThrowsAnyAsync<HttpRequestException>(() => client.UpdateInventoryAsync(new UpdateInventory { LotId = 1 }, apiKey: ApiKey));
 
         Assert.DoesNotContain(ApiKey, ex.Message);
         Assert.DoesNotContain("\"key\"", ex.Message);
@@ -68,7 +68,7 @@ public class BrickOwlClientErrorHandlingTests
     {
         using var client = BuildClient(HttpStatusCode.InternalServerError, "<html>oops</html>");
 
-        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => client.UpdateInventoryAsync(new UpdateInventory { LotId = 1 }, apiKey: ApiKey));
+        var ex = await Assert.ThrowsAnyAsync<HttpRequestException>(() => client.UpdateInventoryAsync(new UpdateInventory { LotId = 1 }, apiKey: ApiKey));
 
         Assert.Contains("InternalServerError", ex.Message);
         Assert.Contains("<html>oops</html>", ex.Message);
@@ -90,7 +90,7 @@ public class BrickOwlClientErrorHandlingTests
     {
         using var client = BuildClient(HttpStatusCode.Forbidden, "{\"error\":\"Invalid key\"}");
 
-        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => client.GetOrdersAsync(apiKey: ApiKey));
+        var ex = await Assert.ThrowsAnyAsync<HttpRequestException>(() => client.GetOrdersAsync(apiKey: ApiKey));
 
         Assert.Contains("Invalid key", ex.Message);
         Assert.DoesNotContain(ApiKey, ex.Message);
@@ -222,7 +222,7 @@ public class BrickOwlClientErrorHandlingTests
         string body = new string('x', 500) + "TAIL";
         using var client = BuildClient(HttpStatusCode.BadGateway, body);
 
-        var ex = await Assert.ThrowsAsync<HttpRequestException>(() => client.GetOrdersAsync(apiKey: ApiKey));
+        var ex = await Assert.ThrowsAnyAsync<HttpRequestException>(() => client.GetOrdersAsync(apiKey: ApiKey));
 
         Assert.Contains(new string('x', 500), ex.Message);
         Assert.DoesNotContain("TAIL", ex.Message);

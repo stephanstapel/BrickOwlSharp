@@ -265,6 +265,23 @@ You can add tracking to your order using:
 bool result = await client.UpdateOrderTrackingAsync(12345, "https://mytrackinurl.carrier.com");
 ```
 
+To leave feedback for an order and learn BrickOwl's reason when it refuses, use `SubmitFeedbackAsync` (`LeaveFeedbackAsync` only returns `false`):
+
+```C#
+try
+{
+    BrickOwlResult result = await client.SubmitFeedbackAsync(12345, FeedbackRating.Positive, "Great buyer, thank you!");
+    if (result.Status != "success")
+    {
+        Console.WriteLine($"Feedback refused: {result.Error}");
+    }
+}
+catch (BrickOwlApiException ex)
+{
+    Console.WriteLine($"Feedback refused ({(int)ex.ResponseStatusCode}): {ex.ApiError}");
+}
+```
+
 ## Webhooks
 To have BrickOwl call your endpoint when there is a notification for your store (e.g. a new order), register its URL:
 
@@ -356,6 +373,7 @@ In reality, you might want to increase a counter in a database or a counter in a
 
 ## Error handling
 - A non-success status code or an unreadable response throws `HttpRequestException`. The message contains the status code and (up to 500 characters of) an error response body; the body of an unreadable success response is never included, as it may contain buyer data.
+- For a non-success status code that exception is a `BrickOwlApiException` (a subclass of `HttpRequestException`), with the status code in `ResponseStatusCode` and BrickOwl's error text (the `error` or `message` field of a JSON body) in `ApiError`. As the library targets netstandard2.0, `HttpRequestException.StatusCode` is not set on it.
 - Exceptions thrown by `HttpClient.SendAsync` or by a `DelegatingHandler` in your pipeline reach the caller unchanged, so `HttpRequestException.StatusCode` set by such a handler is preserved.
 - A cancelled call and an `HttpClient.Timeout` both throw `TaskCanceledException` (`OperationCanceledException`); for a timeout its `InnerException` is a `TimeoutException`. Treat a timed-out write as having an unknown outcome: it may still have been applied by BrickOwl.
 - Methods returning `bool` (e.g. `UpdateOrderStatusAsync`) return `false` on an `HttpRequestException` instead of throwing.

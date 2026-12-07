@@ -354,6 +354,26 @@ namespace BrickOwlSharp.Client
         /// <param name="comment">Optional feedback comment.</param>
         /// <param name="cancellationToken">Token to cancel the request.</param>
         /// <returns>True if the feedback was accepted.</returns>
+        /// <remarks>
+        /// Every refusal, whether an error status code or a refusal in a successful response, is reported as
+        /// <c>false</c>. Use <see cref="SubmitFeedbackAsync"/> to learn BrickOwl's reason.
+        /// </remarks>
         public Task<bool> LeaveFeedbackAsync(int orderId, FeedbackRating rating, string comment = null, string apiKey = default, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Leave feedback for an order and report BrickOwl's reason if it is refused.
+        /// </summary>
+        /// <param name="orderId">Order ID.</param>
+        /// <param name="rating">Feedback rating.</param>
+        /// <param name="comment">Optional feedback comment; not sent when null or whitespace.</param>
+        /// <param name="apiKey">API key for this call; falls back to the client's default key.</param>
+        /// <param name="cancellationToken">Token to cancel the request.</param>
+        /// <returns>
+        /// BrickOwl's answer. The feedback was accepted when <see cref="BrickOwlResult.Status"/> is <c>success</c>;
+        /// a refusal in a successful response carries the reason in <see cref="BrickOwlResult.Error"/>.
+        /// </returns>
+        /// <exception cref="BrickOwlApiException">BrickOwl answered with an error status code; the reason is in
+        /// <see cref="BrickOwlApiException.ApiError"/>.</exception>
+        public Task<BrickOwlResult> SubmitFeedbackAsync(int orderId, FeedbackRating rating, string comment = null, string apiKey = default, CancellationToken cancellationToken = default);
     }       
 }
