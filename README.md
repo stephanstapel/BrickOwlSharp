@@ -245,6 +245,12 @@ OrderDetails orderDetails = await client.GetOrderAsync(12345);
 
 All  fields from the actual API are mapped. In case you have a better idea how to aggregate them or how to add sub classes for better structuring, drop me a note (or a PR).
 
+Fields the API returns that are not (yet) mapped to a property are kept in `AdditionalData` on `Order`, `OrderDetails` and `OrderItem`, keyed by their JSON name:
+
+```C#
+if (orderDetails.AdditionalData.TryGetValue("some_new_field", out JsonElement value)) { /* ... */ }
+```
+
 Order status can also be changed, 
 
 ```C#
