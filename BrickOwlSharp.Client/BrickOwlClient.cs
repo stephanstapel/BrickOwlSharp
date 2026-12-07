@@ -458,8 +458,8 @@ namespace BrickOwlSharp.Client
             var url = new Uri(_baseUri, $"inventory/delete").ToString();
             BrickOwlResult result = await ExecutePost<BrickOwlResult>(url, formData, apiKey, cancellationToken);
             await _measureRequest(ResourceType.Inventory, cancellationToken);
-            return (result?.Status == "success");
-        } // !GetInventoryAsync()
+            return string.Equals(result?.Status, "success", StringComparison.OrdinalIgnoreCase);
+        } // !DeleteInventoryAsync()
 
 
         public Task<List<Color>> GetColorListAsyn(string apiKey = default, CancellationToken cancellationToken = default)
